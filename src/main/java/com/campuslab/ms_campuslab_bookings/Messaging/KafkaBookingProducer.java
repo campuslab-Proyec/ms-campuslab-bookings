@@ -1,8 +1,6 @@
 package com.campuslab.ms_campuslab_bookings.Messaging;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -28,19 +26,19 @@ public class KafkaBookingProducer {
 
     /** Publica el estado actual de la reserva. Se envía después del commit y nunca rompe la reserva. */
     public void publish(Booking b) {
-        Map<String, Object> event = new LinkedHashMap<>();
-        event.put("eventId", UUID.randomUUID().toString());
-        event.put("type", "BOOKING_STATUS_CHANGED");
-        event.put("bookingId", b.getId());
-        event.put("resourceId", b.getResourceId());
-        event.put("studentId", b.getStudentId());
-        event.put("status", b.getStatus().name());
-        event.put("from", String.valueOf(b.getFrom()));
-        event.put("to", String.valueOf(b.getTo()));
-        event.put("occurredAt", LocalDateTime.now().toString());
+        BookingEventDto event = new BookingEventDto(
+                UUID.randomUUID().toString(),
+                "BOOKING_STATUS_CHANGED",
+                String.valueOf(b.getId()),
+                b.getResourceId(),
+                b.getStudentId(),
+                b.getStatus().name(),
+                String.valueOf(b.getFrom()),
+                String.valueOf(b.getTo()),
+                LocalDateTime.now().toString());
 
-        String key = String.valueOf(b.getId());   // misma reserva, misma partición, mismo orden
-        String json = JsonUtil.toJson(event);
+        String key = event.bookingId();   // misma reserva, misma partición, mismo orden
+        String json = event.toJson();
 
         Runnable send = () -> {
             try {

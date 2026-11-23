@@ -4,12 +4,13 @@ import java.util.Map;
 
 import org.springframework.boot.json.JsonParserFactory;
 
-public final class JsonUtil {
+/** Conversión mínima Map <-> JSON, sin depender de la versión de Jackson del proyecto. */
+final class JsonUtil {
 
     private JsonUtil() {
     }
 
-    public static String toJson(Map<String, Object> map) {
+    static String toJson(Map<String, Object> map) {
         StringBuilder sb = new StringBuilder("{");
         boolean first = true;
         for (Map.Entry<String, Object> e : map.entrySet()) {
@@ -30,7 +31,7 @@ public final class JsonUtil {
         return sb.append('}').toString();
     }
 
-    public static Map<String, Object> parse(String json) {
+    static Map<String, Object> parse(String json) {
         return JsonParserFactory.getJsonParser().parseMap(json);
     }
 

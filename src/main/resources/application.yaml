@@ -28,7 +28,7 @@ spring:
     username: guest
     password: guest
 
-    kafka:
+  kafka:
     bootstrap-servers: localhost:9092
     producer:
       acks: all
@@ -37,7 +37,7 @@ spring:
         max.block.ms: 3000
         request.timeout.ms: 5000
         delivery.timeout.ms: 10000
-        
+
   security:
     oauth2:
       resourceserver:
