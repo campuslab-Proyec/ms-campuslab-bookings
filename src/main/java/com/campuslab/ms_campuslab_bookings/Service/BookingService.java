@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.campuslab.ms_campuslab_bookings.Dto.BookingRequest;
+import com.campuslab.ms_campuslab_bookings.Messaging.KafkaBookingProducer;
 import com.campuslab.ms_campuslab_bookings.Messaging.BookingEventPublisher;
 import com.campuslab.ms_campuslab_bookings.Model.Booking;
 import com.campuslab.ms_campuslab_bookings.Model.BookingStatus;
@@ -28,6 +29,7 @@ public class BookingService {
     private final BookingRepository repository;
     private final BookingEventPublisher eventPublisher;
     private final AuditClient auditClient;
+    private final KafkaBookingProducer kafkaProducer;
 
     @Transactional
     public Booking create(BookingRequest req) {
@@ -45,6 +47,7 @@ public class BookingService {
         Booking saved = repository.save(booking);
 
         eventPublisher.publishStatusChanged(saved);   // booking.solicitada
+        kafkaProducer.publish(saved);
         registerAudit(saved, "SOLICITADA");
         return saved;
     }
@@ -65,6 +68,7 @@ public class BookingService {
         Booking updated = repository.save(booking);
 
         eventPublisher.publishStatusChanged(updated);
+        kafkaProducer.publish(updated);
         registerAudit(updated, newStatus.name());
 
         return updated;
