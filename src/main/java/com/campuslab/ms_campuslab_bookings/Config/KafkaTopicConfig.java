@@ -13,6 +13,7 @@ import org.springframework.kafka.config.TopicBuilder;
 @Configuration
 public class KafkaTopicConfig {
 
+    /** Retención de 7 días: los consumidores (report y audit) ya persisten en su propia base de datos. */
     @Bean
     public NewTopic bookingsEvents() {
         return TopicBuilder.name("campuslab.bookings.events")
@@ -22,10 +23,15 @@ public class KafkaTopicConfig {
                 .build();
     }
 
+    /**
+     * Retención de 14 días, el doble que el topic de origen: así un mensaje fallido
+     * sigue disponible para análisis aunque el original ya se haya borrado.
+     */
     @Bean
     public NewTopic bookingsEventsDlt() {
         return TopicBuilder.name("campuslab.bookings.events.DLT")
                 .partitions(3).replicas(3)
+                .config("retention.ms", String.valueOf(14L * 24 * 60 * 60 * 1000))
                 .config("min.insync.replicas", "2")
                 .build();
     }
